@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC Dashboard </title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #f0f4f8;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-hover: #f8fafc;
+            --red: #e53e3e;
+            --red-dim: #fff5f5;
+            --orange: #dd6b20;
+            --orange-dim: #fffaf0;
+            --yellow: #d69e2e;
+            --yellow-dim: #fffff0;
+            --green: #38a169;
+            --green-dim: #f0fff4;
+            --blue: #3182ce;
+            --blue-dim: #ebf8ff;
+            --purple: #6b46c1;
+            --text-primary: #1a202c;
+            --text-secondary: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #1a365d;
+            padding: 0 30px;
+            height: 62px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        
+        .logo {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #63b3ed, #4299e1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            color: #90cdf4;
+            margin-top: 1px;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 16px; }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(72, 187, 120, 0.2);
+            border: 1px solid rgba(72, 187, 120, 0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #9ae6b4;
+            font-weight: 600;
+        }
+
+        .pulse {
+            width: 7px; height: 7px;
+            background: #48bb78;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(72,187,120,0.6); }
+            70% { box-shadow: 0 0 0 7px transparent; }
+            100% { box-shadow: 0 0 0 0 transparent; }
+        }
+
+        .time-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #90cdf4;
+        }
+
+        .analyst-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #ffffff;
+        }
+
+        .analyst-avatar {
+            width: 24px; height: 24px;
+            background: linear-gradient(135deg, #63b3ed, #4299e1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* Content */
+        .content { padding: 24px 30px; }
+
+        /* Page title */
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .page-title h2 { font-size: 20px; font-weight: 700; color: #1a202c; }
+        .page-title p { color: var(--text-secondary); font-size: 13px; margin-top: 3px; }
+
+        .threat-level {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--red);
+            font-weight: 700;
+            animation: threatPulse 2s infinite;
+        }
+
+        @keyframes threatPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Stats Grid */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 3px;
+        }
+
+        .stat-card.critical::after { background: var(--red); }
+        .stat-card.high::after { background: var(--orange); }
+        .stat-card.medium::after { background: var(--yellow); }
+        .stat-card.resolved::after { background: var(--green); }
+
+        .stat-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card.critical .stat-icon { background: var(--red-dim); }
+        .stat-card.high .stat-icon { background: var(--orange-dim); }
+        .stat-card.medium .stat-icon { background: var(--yellow-dim); }
+        .stat-card.resolved .stat-icon { background: var(--green-dim); }
+
+        .stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+        .stat-number { font-size: 36px; font-weight: 700; margin: 6px 0 4px; font-family: 'JetBrains Mono', monospace; }
+        .stat-card.critical .stat-number { color: var(--red); }
+        .stat-card.high .stat-number { color: var(--orange); }
+        .stat-card.medium .stat-number { color: var(--yellow); }
+        .stat-card.resolved .stat-number { color: var(--green); }
+        .stat-change { font-size: 11px; color: var(--text-secondary); }
+
+        /* Main Grid */
+        .main-grid { display: grid; grid-template-columns: 1fr 340px; gap: 18px; margin-bottom: 18px; }
+
+        /* Section */
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+        }
+
+        .section-header h3 { font-size: 14px; font-weight: 700; color: #2d3748; }
+        .section-header span { font-size: 11px; color: var(--text-secondary); background: var(--border); padding: 2px 8px; border-radius: 10px; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            padding: 11px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            background: #f7fafc;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            color: #2d3748;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f7fafc; }
+
+        .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge.critical { background: var(--red-dim); color: var(--red); border: 1px solid #feb2b2; }
+        .badge.high { background: var(--orange-dim); color: var(--orange); border: 1px solid #fbd38d; }
+        .badge.medium { background: var(--yellow-dim); color: var(--yellow); border: 1px solid #faf089; }
+        .badge.low { background: var(--green-dim); color: var(--green); border: 1px solid #9ae6b4; }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .status-dot.open { background: var(--red); }
+        .status-dot.investigating { background: var(--yellow); }
+        .status-dot.resolved { background: var(--green); }
+
+        /* Threat Feed */
+        .threat-list { padding: 14px; }
+        .threat-item {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f7fafc;
+            border: 1px solid var(--border);
+            border-left: 3px solid;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .threat-item:hover { background: #edf2f7; transform: translateX(3px); }
+        .threat-item:last-child { margin-bottom: 0; }
+        .threat-item.critical { border-left-color: var(--red); }
+        .threat-item.high { border-left-color: var(--orange); }
+        .threat-item.medium { border-left-color: var(--yellow); }
+
+        .threat-title { font-size: 13px; font-weight: 600; color: #2d3748; margin-bottom: 4px; }
+        .threat-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+        .threat-time { font-size: 10px; color: var(--text-secondary); margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+        /* Bottom Grid */
+        .bottom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+        .mini-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .mini-stat h4 { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+        
+        .progress-item { margin-bottom: 13px; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: #4a5568; }
+        .progress-bar { height: 6px; background: #edf2f7; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 3px; }
+
+        /* Footer */
+        .footer {
+            margin-top: 20px;
+            padding: 14px 30px;
+            background: #1a365d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #90cdf4;
+        }
+        .footer .author { color: #63b3ed; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="header-left">
+        <div class="logo">🛡️</div>
+        <div>
+            <h1>SecureOps Dashboard</h1>
+            <div class="header-subtitle">Security Operations Center</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="live-badge">
+            <div class="pulse"></div>
+            LIVE
+        </div>
+        <div class="time-display" id="time"></div>
+        <div class="analyst-badge">
+            <div class="analyst-avatar">SD</div>
+            <span>Soukaina Douazi</span>
+        </div>
+    </div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <div class="page-title">
+        <div>
+            <h2>Threat Monitoring Center</h2>
+            <p>Real-time security alerts and incident management</p>
+        </div>
+        <div class="threat-level">🚨 THREAT LEVEL: HIGH</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card critical">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-label">Critical Alerts</div>
+            <div class="stat-number">3</div>
+            <div class="stat-change">↑ 2 from yesterday</div>
+        </div>
+        <div class="stat-card high">
+            <div class="stat-icon">🟠</div>
+            <div class="stat-label">High Alerts</div>
+            <div class="stat-number">7</div>
+            <div class="stat-change">↑ 3 from yesterday</div>
+        </div>
+        <div class="stat-card medium">
+            <div class="stat-icon">🟡</div>
+            <div class="stat-label">Medium Alerts</div>
+            <div class="stat-number">12</div>
+            <div class="stat-change">↓ 1 from yesterday</div>
+        </div>
+        <div class="stat-card resolved">
+            <div class="stat-icon">✅</div>
+            <div class="stat-label">Resolved Today</div>
+            <div class="stat-number">24</div>
+            <div class="stat-change">↑ 8 from yesterday</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="section">
+            <div class="section-header">
+                <h3>🚨 Recent Security Alerts</h3>
+                <span>Last 24 hours</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Type</th>
+                        <th>Source IP</th>
+                        <th>Description</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="mono">20:11:22</td>
+                        <td>Brute Force</td>
+                        <td class="mono">192.168.1.100</td>
+                        <td>4 failed login attempts in 30s</td>
+                        <td><span class="badge critical">Critical</span></td>
+                        <td><span class="status-dot open"></span>Open</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">20:09:15</td>
+                        <td>Phishing</td>
+                        <td class="mono">paypa1.com</td>
+                        <td>Phishing email — typosquatting</td>
+                        <td><span class="badge critical">Critical</span></td>
+                        <td><span class="status-dot investigating"></span>Investigating</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">20:07:33</td>
+                        <td>Port Scan</td>
+                        <td class="mono">10.0.0.5</td>
+                        <td>Ports 1-1000 scanned</td>
+                        <td><span class="badge high">High</span></td>
+                        <td><span class="status-dot investigating"></span>Investigating</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">20:05:10</td>
+                        <td>Malware</td>
+                        <td class="mono">172.16.0.1</td>
+                        <td>Suspicious .exe attachment</td>
+                        <td><span class="badge high">High</span></td>
+                        <td><span class="status-dot open"></span>Open</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">20:03:44</td>
+                        <td>Auth Failure</td>
+                        <td class="mono">192.168.1.55</td>
+                        <td>Multiple failed SSH logins</td>
+                        <td><span class="badge medium">Medium</span></td>
+                        <td><span class="status-dot resolved"></span>Resolved</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">20:01:20</td>
+                        <td>Recon</td>
+                        <td class="mono">203.0.113.0</td>
+                        <td>Network reconnaissance</td>
+                        <td><span class="badge medium">Medium</span></td>
+                        <td><span class="status-dot resolved"></span>Resolved</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">19:58:05</td>
+                        <td>Login</td>
+                        <td class="mono">192.168.1.50</td>
+                        <td>Successful login — trusted IP</td>
+                        <td><span class="badge low">Low</span></td>
+                        <td><span class="status-dot resolved"></span>Resolved</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h3>🔍 Threat Intelligence</h3>
+                <span>Live feed</span>
+            </div>
+            <div class="threat-list">
+                <div class="threat-item critical">
+                    <div class="threat-title">🚨 Brute Force Attack</div>
+                    <div class="threat-desc">IP 192.168.1.100 — 4 attempts in 30 seconds. Possible credential stuffing.</div>
+                    <div class="threat-time">20:11:22 — CRITICAL</div>
+                </div>
+                <div class="threat-item critical">
+                    <div class="threat-title">🎣 Phishing Campaign</div>
+                    <div class="threat-desc">Domain paypa1.com — typosquatting PayPal. Malicious .exe detected.</div>
+                    <div class="threat-time">20:09:15 — CRITICAL</div>
+                </div>
+                <div class="threat-item high">
+                    <div class="threat-title">🔍 Port Scanning</div>
+                    <div class="threat-desc">IP 10.0.0.5 scanning ports 1-1000. Pre-attack reconnaissance.</div>
+                    <div class="threat-time">20:07:33 — HIGH</div>
+                </div>
+                <div class="threat-item high">
+                    <div class="threat-title">🦠 Malware Detected</div>
+                    <div class="threat-desc">File update.exe from 172.16.0.1. Quarantined successfully.</div>
+                    <div class="threat-time">20:05:10 — HIGH</div>
+                </div>
+                <div class="threat-item medium">
+                    <div class="threat-title">⚠️ Auth Anomaly</div>
+                    <div class="threat-desc">IP 172.16.0.1 — 3 invalid credentials. Account locked.</div>
+                    <div class="threat-time">20:03:44 — MEDIUM</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-grid">
+        <div class="mini-stat">
+            <h4>📊 Attack Types</h4>
+            <div class="progress-item">
+                <div class="progress-label"><span>Phishing</span><span style="color:#e53e3e;font-weight:600">45%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:45%;background:#e53e3e"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>Brute Force</span><span style="color:#dd6b20;font-weight:600">30%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:30%;background:#dd6b20"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>Malware</span><span style="color:#d69e2e;font-weight:600">15%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:15%;background:#d69e2e"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>Recon</span><span style="color:#3182ce;font-weight:600">10%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:10%;background:#3182ce"></div></div>
+            </div>
+        </div>
+
+        <div class="mini-stat">
+            <h4>🌍 Top Source IPs</h4>
+            <div class="progress-item">
+                <div class="progress-label"><span class="mono" style="font-size:11px">192.168.1.100</span><span style="color:#e53e3e;font-weight:600">4 hits</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:80%;background:#e53e3e"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span class="mono" style="font-size:11px">10.0.0.5</span><span style="color:#dd6b20;font-weight:600">3 hits</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:60%;background:#dd6b20"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span class="mono" style="font-size:11px">172.16.0.1</span><span style="color:#d69e2e;font-weight:600">2 hits</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:40%;background:#d69e2e"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span class="mono" style="font-size:11px">203.0.113.0</span><span style="color:#3182ce;font-weight:600">1 hit</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:20%;background:#3182ce"></div></div>
+            </div>
+        </div>
+
+        <div class="mini-stat">
+            <h4>✅ Response Metrics</h4>
+            <div class="progress-item">
+                <div class="progress-label"><span>Detection Rate</span><span style="color:#38a169;font-weight:600">98%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:98%;background:#38a169"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>Resolution Rate</span><span style="color:#3182ce;font-weight:600">82%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:82%;background:#3182ce"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>False Positive</span><span style="color:#d69e2e;font-weight:600">5%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:5%;background:#d69e2e"></div></div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-label"><span>Avg Response</span><span style="color:#dd6b20;font-weight:600">4 min</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:70%;background:#dd6b20"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <span>SecureOps SOC Dashboard v1.0 — Real-time Security Monitoring</span>
+    <span>Built by <span class="author">Douazi</span> | SOC Analyst in Training 🛡️</span>
+</div>
+
+<script>
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('time').textContent = 
+            now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString();
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+</script>
+
+</body>
+</html>
